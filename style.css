@@ -25,9 +25,6 @@ h1{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.5px;margin:18
 h2{font-size:20px;font-weight:800;margin:36px 0 16px;display:flex;align-items:center;gap:10px}
 h2::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--ink);flex:none}
 
-.rings{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}
-.rings a{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:16px;text-align:center}
-.rings svg{width:78%;display:block}
 
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{border:3px solid var(--o);border-radius:40px;padding:9px 17px;font-size:14px;font-weight:800;min-height:44px}
@@ -55,8 +52,6 @@ h2::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--
 .search{width:100%;font:500 16px Montserrat,sans-serif;border:3px solid var(--ink);border-radius:40px;padding:12px 20px;margin-bottom:12px;outline:none}
 .search:focus{border-color:var(--o)}
 
-.ring{display:block;width:min(100%,340px);margin:6px auto;user-select:none;touch-action:manipulation}
-.ring svg{width:100%;display:block}
 .ayah{border-bottom:2px solid #f0ece6;padding:18px 0}
 .ayah i{font-style:normal;display:inline-flex;width:34px;height:34px;border:3px solid var(--o);border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:800}
 .ayah .row{margin-top:10px;align-items:center}
@@ -74,8 +69,6 @@ nav a.on{color:var(--o)}nav a.on .r{stroke:var(--o)}
 #sheet p{font-size:13px;margin:12px 0}#sheet .btn{border-color:#fff}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--o);color:var(--ink);font-weight:800;padding:10px 18px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
 #toast.show{opacity:1}
-.rings.four{grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}
-.rings.four a{font-size:13px;gap:4px}.rings.four svg{width:92%}
 
 /* motion */
 .l-ring{stroke-dasharray:1;animation:draw 1.1s cubic-bezier(.6,0,.2,1) both}
@@ -86,15 +79,11 @@ nav a.on{color:var(--o)}nav a.on .r{stroke:var(--o)}
 #app.in .chips>:nth-child(2n){animation-delay:.12s}#app.in .chips>:nth-child(3n){animation-delay:.2s}
 .dome .top circle{animation:drop 1s .45s cubic-bezier(.3,1.5,.5,1) both,float 3.6s 1.6s ease-in-out infinite}
 .dome .base{transform-origin:center;animation:widen .8s .3s cubic-bezier(.2,.8,.2,1) both}
-.rings svg circle,.list svg>circle:first-of-type{animation:float 3.6s ease-in-out infinite}
 .ayah{animation:up .5s both}
 .orbit{transform-origin:540px 540px;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .arc{transition:stroke-dasharray .35s ease}
-.ring text.pop{transform-origin:540px 540px;animation:pop .3s ease-out}
-.ring.full{animation:pulse .7s ease-out}
 .btn,.chip,nav a,.list a{transition:transform .15s,background-color .2s}
 .btn:active,.chip:active,nav a:active,.list a:active{transform:scale(.94)}
-.ring:active{transform:scale(.98)}
 nav a.on svg{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes rise{from{transform:translateY(160px);opacity:0}}
@@ -158,14 +147,9 @@ nav a.on svg{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
 .donate small{display:block;font-size:12px;font-weight:500}
 .donate:active{transform:scale(.97)}
 @keyframes beat{15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}60%{transform:scale(1)}}
-.pay{background:var(--ink);color:#fff;border-radius:26px;padding:20px;margin-top:16px;text-align:center}
-.pay b{display:block;font-size:22px;letter-spacing:1px;margin:6px 0;color:var(--o);word-break:break-all}
-.pay small{display:block;font-size:13px;font-weight:500}
-.qr{display:block;width:min(70%,260px);margin:16px auto 0}
 /* the logo dot goes once around its ring */
 nav svg circle{transform-origin:540px 540px}
 nav svg circle.turn{animation:spin .7s cubic-bezier(.5,0,.2,1)}
-.pay h3{font-size:17px;font-weight:800;margin-bottom:4px}.pay .btn{margin-top:8px;border-color:var(--o);background:var(--o);color:var(--ink)}
 
 /* transcription */
 .tr{font-size:15px;font-weight:500;line-height:1.55;border-left:3px solid var(--o);padding-left:12px;margin:12px 0}
@@ -180,3 +164,37 @@ article .row{gap:6px}article .btn{padding:9px 11px;font-size:12px}
 .rem .row{margin-top:10px;align-items:center}
 .rem input{font:800 15px Montserrat,sans-serif;border:3px solid var(--ink);border-radius:40px;padding:8px 12px;min-height:44px;background:#fff;color:var(--ink)}
 .rem .row{gap:6px;flex-wrap:nowrap}.rem input{width:104px;padding:8px 6px 8px 10px}.rem .btn{padding:9px 11px;font-size:12px;white-space:nowrap}
+
+/* tasbih: everything on one screen */
+.tasbih{display:flex;flex-direction:column;align-items:center;gap:10px;height:calc(100vh - 176px);height:calc(100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:430px}
+#app.in>.tasbih{animation:none}
+.zrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;flex:none}
+.z{border:2px solid var(--o);border-radius:18px;min-height:52px;font-size:11px;font-weight:800;line-height:1.3;padding:4px 2px;transition:background-color .25s,transform .15s}
+.z.on{background:var(--o);transform:translateY(-2px);box-shadow:0 6px 14px rgba(243,150,36,.4)}
+.z:active{transform:scale(.92)}
+.ring{display:block;flex:1;min-height:0;width:100%;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ring svg{width:100%;height:100%;display:block}
+.ring .num{font-size:190px;font-weight:800;fill:#fff}.ring .of{font-size:40px;fill:#fff;opacity:.7}
+.ring .num.pop{transform-origin:540px 520px;animation:numpop .35s cubic-bezier(.2,.9,.3,1.6)}
+.ring .core{transform-origin:540px 540px}.ring .core.press{animation:press .3s ease-out}
+.ring .wave{transform-origin:540px 540px;opacity:0}.ring .wave.go{animation:wave .6s ease-out}
+.bead{fill:#e7e1d8;transform-box:fill-box;transform-origin:center;transition:fill .25s}
+.bead.on{fill:#F39624;animation:bead .4s ease-out}
+.ring.full{animation:pulse .7s ease-out}
+.ring.full .bead{animation:bead .6s calc(var(--k)*18ms) ease-out}
+.zname{text-align:center;flex:none}.zname .ar{font-size:26px;line-height:1.7;text-align:center}.zname p{font-weight:800;font-size:14px}
+.tasbih .btn{flex:none;min-height:40px;padding:6px 22px}
+@keyframes numpop{40%{transform:scale(1.25)}}
+@keyframes press{45%{transform:scale(.92)}}
+@keyframes wave{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
+@keyframes bead{45%{transform:scale(2)}}
+/* donation cards */
+.pay{background:linear-gradient(135deg,#2b2620,#141210 65%);color:#fff;border-radius:22px;padding:18px;margin-top:16px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;animation:up .5s both}
+.pay::after{content:"";position:absolute;right:-60px;bottom:-70px;width:180px;height:180px;border:26px solid var(--o);border-radius:50%;opacity:.22;pointer-events:none}
+.pay .top,.pay .who{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.pay h3{font-size:18px;font-weight:800}
+.chip-ic{width:42px;height:30px;border-radius:7px;background:var(--o);display:block;box-shadow:inset 0 0 0 7px rgba(20,18,16,.18)}
+.pay b{font-size:21px;font-weight:800;letter-spacing:1px;word-break:break-all}.pay b.soon{opacity:.45}
+.pay small{font-size:12px;font-weight:500}
+.pay .btn{min-height:36px;padding:4px 14px;border-color:var(--o);background:var(--o);color:var(--ink)}
+.hint{font-size:12px;margin-top:6px}

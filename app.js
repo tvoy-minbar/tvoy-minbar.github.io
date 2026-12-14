@@ -165,19 +165,24 @@ const views={
   },
   d(id){return D.items[id]?card(id)+'<div class="row"><a class="btn" href="#/dua">Все дуа</a></div>':views.home()},
   zikr(){
-    const list=[['سُبْحَانَ اللَّهِ','СубханАллах',33],['الْحَمْدُ لِلَّهِ','Альхамдулиллях',33],['اللَّهُ أَكْبَرُ','Аллаху акбар',34],['أَسْتَغْفِرُ اللَّهَ','Астагфируллах',100]];
+    const list=[['سُبْحَانَ اللَّهِ','СубханАллах',33,'Субхан<br>Аллах'],['الْحَمْدُ لِلَّهِ','Альхамдулиллях',33,'Альхамду<br>лиллях'],['اللَّهُ أَكْبَرُ','Аллаху акбар',34,'Аллаху<br>акбар'],['أَسْتَغْفِرُ اللَّهَ','Астагфируллах',100,'Астагфи<br>руллах']];
     const s=store.get('tasbih',{i:0,n:0}); const [ar,ru,max]=list[s.i];
-    const C=2*Math.PI*296, deg=s.n/max*360;
+    const C=2*Math.PI*282, deg=s.n/max*360, lit=Math.round(s.n/max*33);
     views.list=list;
-    return `<h1>Тасбих</h1><div class="chips">${list.map((z,i)=>`<button class="btn ${i===s.i?'fill':''}" data-z="${i}">${z[1]}</button>`).join('')}</div>
-    <button class="ring" data-tap data-deg="${deg}" aria-label="Считать"><svg viewBox="180 180 720 720">
-      <circle cx="540" cy="540" r="296" fill="none" stroke="#f0ece6" stroke-width="54"/>
-      <circle class="arc" cx="540" cy="540" r="296" fill="none" stroke="#F39624" stroke-width="54" stroke-linecap="round" stroke-dasharray="${deg/360*C} ${C}" transform="rotate(-30 540 540)" opacity="${s.n?1:0}"/>
-      <g class="orbit" style="transform:rotate(${deg}deg)"><circle cx="${540+296*Math.cos(-Math.PI/6)}" cy="${540+296*Math.sin(-Math.PI/6)}" r="46" fill="#141210"/></g>
-      <text x="540" y="590" text-anchor="middle" font-size="190" font-weight="800">${s.n}</text>
-      <text x="540" y="670" text-anchor="middle" font-size="40" fill="#57514b">из ${max}</text></svg></button>
-    <div class="ar" style="text-align:center">${ar}</div><p style="text-align:center">${ru}</p>
-    <p class="src" style="text-align:center">Нажимайте на круг</p><div class="row" style="justify-content:center"><button class="btn" data-reset>Сбросить</button></div>`;
+    const beads=Array.from({length:33},(_,k)=>{const a=(k+1)/33*2*Math.PI-Math.PI/6;return `<circle class="bead ${k<lit?'on':''}" style="--k:${k}" cx="${(540+345*Math.cos(a)).toFixed(1)}" cy="${(540+345*Math.sin(a)).toFixed(1)}" r="11"/>`}).join('');
+    return `<div class="tasbih">
+    <div class="zrow" role="group" aria-label="Выбор зикра">${list.map((z,i)=>`<button class="z ${i===s.i?'on':''}" data-z="${i}" aria-pressed="${i===s.i}">${z[3]}</button>`).join('')}</div>
+    <button class="ring" data-tap data-deg="${deg}" aria-label="Считать"><svg viewBox="170 170 740 740">
+      ${beads}
+      <circle class="wave" cx="540" cy="540" r="230" fill="none" stroke="#F39624" stroke-width="10"/>
+      <circle class="core" cx="540" cy="540" r="232" fill="#141210"/>
+      <circle cx="540" cy="540" r="282" fill="none" stroke="#f0ece6" stroke-width="44"/>
+      <circle class="arc" cx="540" cy="540" r="282" fill="none" stroke="#F39624" stroke-width="44" stroke-linecap="round" stroke-dasharray="${deg/360*C} ${C}" transform="rotate(-30 540 540)" opacity="${s.n?1:0}"/>
+      <g class="orbit" style="transform:rotate(${deg}deg)"><circle cx="${540+282*Math.cos(-Math.PI/6)}" cy="${540+282*Math.sin(-Math.PI/6)}" r="42" fill="#141210" stroke="#fff" stroke-width="10"/></g>
+      <text class="num" x="540" y="580" text-anchor="middle">${s.n}</text>
+      <text class="of" x="540" y="668" text-anchor="middle">из ${max}</text></svg></button>
+    <div class="zname"><div class="ar">${ar}</div><p>${ru}</p></div>
+    <button class="btn" data-reset>Сбросить</button></div>`;
   }
 };
 
@@ -211,12 +216,26 @@ function addReminder(id,google){
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   toast('Откройте файл и нажмите «Добавить»');
 }
-function openDonate(){
-  const d=window.DONATE||{};
-  openPanel('Поддержать проект',`<p class="ru">${esc(d.goal||'')}</p>`+(d.methods||[]).map((m,i)=>`<div class="pay"><h3>${esc(m.title)}</h3><small>${esc(m.hint)}</small>`+
-    (m.number||m.qr
-      ?`${m.qr?`<img class="qr" src="${esc(m.qr)}" alt="QR-код для перевода">`:''}${m.number?`<small>${esc(m.bank)}</small><b>${esc(m.number)}</b><small>${esc(m.name)}</small><button class="btn" data-paycopy="${i}">Скопировать номер</button>`:''}`
-      :'<b>Скоро, ин шаа Аллах</b>')+'</div>').join(''));
+// requisites live in donate.txt, so they can be filled in without touching the code
+const PAY_HINT={'Mir':'Для переводов с карт российских банков','Mastercard, Visa':'Из любой страны. Карты, выпущенные в России, не подойдут'};
+let cards=Object.keys(PAY_HINT).map(title=>({title}));
+function readCards(text){
+  const out=[];
+  for(const line of text.split(/\r?\n/)){
+    const head=line.match(/^\s*\[(.+)\]\s*$/),kv=line.match(/^\s*(номер|банк|получатель)\s*:\s*(.*?)\s*$/i);
+    if(head)out.push({title:head[1]});
+    else if(kv&&out.length)out[out.length-1][{'номер':'number','банк':'bank','получатель':'name'}[kv[1].toLowerCase()]]=kv[2];
+  }
+  return out;
+}
+const groups=n=>/^\d[\d ]{14,}$/.test(n)?n.replace(/ /g,'').replace(/(.{4})/g,'$1 ').trim():n;
+async function openDonate(){
+  try{const r=await fetch('donate.txt');if(r.ok){const list=readCards(await r.text());if(list.length)cards=list}}catch{}
+  openPanel('Поддержать проект',`<p class="ru">Пожертвование идёт на развитие проекта «Твой минбар».</p>`+cards.map((c,i)=>`<div class="pay">
+    <div class="top"><h3>${esc(c.title)}</h3><i class="chip-ic" aria-hidden="true"></i></div>
+    <b class="${c.number?'':'soon'}">${c.number?esc(groups(c.number)):'•••• •••• •••• ••••'}</b>
+    <div class="who"><small>${c.number?esc([c.bank,c.name].filter(Boolean).join(' · ')):'Скоро, ин шаа Аллах'}</small>${c.number?`<button class="btn" data-paycopy="${i}">Скопировать</button>`:''}</div>
+  </div><p class="hint">${esc(PAY_HINT[c.title]||'')}</p>`).join(''));
 }
 addEventListener('click',e=>{
   const a=e.target.closest('a.mood');
@@ -288,7 +307,7 @@ document.addEventListener('click',e=>{
   else if('remind' in d) openReminders();
   else if(d.ics) addReminder(d.ics);
   else if(d.google) addReminder(d.google,true);
-  else if(d.paycopy!==undefined) copy(window.DONATE.methods[+d.paycopy].number,'Номер скопирован');
+  else if(d.paycopy!==undefined) copy(cards[+d.paycopy].number.replace(/(?<=\d) (?=\d)/g,''),'Номер скопирован');
   else if(d.story) story(d.story);
   else if(d.play!==undefined) playing===+d.play?stop():play(+d.play,false);
   else if('all' in d){if(playAll){stop();b.textContent='▶ Слушать суру'}else if(surah){play(0,true);b.textContent='❚❚ Остановить'}}
@@ -306,11 +325,13 @@ document.addEventListener('click',e=>{
     const s=store.get('tasbih',{i:0,n:0}),max=views.list[s.i][2];
     s.n=s.n>=max?1:s.n+1;store.set('tasbih',s);navigator.vibrate?.(s.n===max?120:15);
     // the dot keeps turning forward, also when a new circle starts
-    const C=2*Math.PI*296, prev=+b.dataset.deg, deg=prev+360/max;
+    const C=2*Math.PI*282, prev=+b.dataset.deg, deg=prev+360/max;
     b.dataset.deg=deg;
     b.querySelector('.orbit').style.transform=`rotate(${deg}deg)`;
     const arc=b.querySelector('.arc');arc.style.opacity=1;arc.style.strokeDasharray=`${s.n/max*C} ${C}`;
-    const num=b.querySelector('text');num.textContent=s.n;num.classList.remove('pop');void num.getBoundingClientRect();num.classList.add('pop');
+    const num=b.querySelector('text');num.textContent=s.n;
+    const lit=Math.round(s.n/max*33);b.querySelectorAll('.bead').forEach((c,k)=>c.classList.toggle('on',k<lit));
+    for(const [el,cls] of [[num,'pop'],[b.querySelector('.wave'),'go'],[b.querySelector('.core'),'press']]){el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls)}
     if(s.n===max){b.classList.remove('full');void b.offsetWidth;b.classList.add('full')}
   }
 });
