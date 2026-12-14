@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Твой минбар — аяты, дуа и тасбих</title>
+<meta name="description" content="Коран с переводом, дуа на каждый случай, тасбих.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Твой минбар">
+<meta property="og:description" content="Аяты, дуа и тасбих на каждый день">
+<meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Montserrat:wght@300;500;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#/"><svg id="logo" viewBox="190 180 700 700" aria-hidden="true"></svg><span>ТВОЙ <b>МИНБАР</b></span></a>
+  <a class="follow" href="https://www.instagram.com/tvoy.minbar/" target="_blank" rel="noopener">Подписаться</a>
+</header>
+<main id="app"></main>
+<nav></nav>
+<div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="box"><div class="bar"><h2 id="ptitle"></h2><button id="pclose" aria-label="Закрыть">✕</button></div><div id="pbody"></div></div></div>
+<div id="sheet" hidden><div><img id="shot" alt="Картинка для сторис"><p>Нажмите и удерживайте картинку, чтобы сохранить. Затем добавьте её в сторис и отметьте @tvoy.minbar.</p><button class="btn" id="close">Закрыть</button></div></div>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="posts.js"></script>
+<script src="donate.js"></script>
+<script src="remind.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
