@@ -13,6 +13,7 @@ const glyph={
   quran:'<path d="M540 455C490 415 420 410 370 430V650C420 630 490 635 540 675C590 635 660 630 710 650V430C660 410 590 415 540 455Z"/><path d="M540 455V675" stroke="#fff" stroke-width="16"/>',
   dua:`<path transform="translate(540 540) scale(.8) translate(-540 -540)" d="${DOME}M408 682h264v46H408z"/>`,
   zikr:[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${540+120*Math.cos(i*Math.PI/4)}" cy="${540+120*Math.sin(i*Math.PI/4)}" r="40"/>`).join(''),
+  story:'<path d="M420 440h200a40 40 0 0 1 40 40v200H450a30 30 0 0 1-30-30z"/><path stroke="#888" stroke-width="22" d="M465 500h140M465 555h140M465 610h90"/>',
   sleep:'<path d="M590 395C500 410 440 480 440 565C440 655 515 720 600 720C650 720 695 700 725 665C610 680 530 615 530 525C530 470 550 425 590 395Z"/>'
 };
 const ringSvg=inner=>`<svg viewBox="190 180 700 700" aria-hidden="true"><path d="${ARC}" fill="none" stroke="#F39624" stroke-width="80" stroke-linecap="round"/><circle cx="641" cy="262" r="60"/>${inner}</svg>`;
@@ -163,6 +164,19 @@ const views={
     const m=D.moods.find(m=>m.id===id)||D.moods[0];
     return `<h1>Мне сейчас<br><span class="o">${m.t.toLowerCase()}</span></h1>${moods(m.id)}<div style="height:16px"></div>`+m.ids.map(i=>card(i)).join('');
   },
+  story(id){
+    const S=window.STORIES, liked=store.get('likes',[]);
+    const heart=s=>`<button class="like ${liked.includes(s.id)?'on':''}" data-like="${s.id}" aria-pressed="${liked.includes(s.id)}" aria-label="Нравится">${icon('heart')}</button>`;
+    const i=S.findIndex(s=>s.id===id);
+    if(i>=0){const s=S[i],next=S[(i+1)%S.length];
+      return `<div class="reader"><div class="rtop"><a class="back" href="#/story">← Все истории</a><button data-fs="-1" aria-label="Меньше шрифт">A−</button><button data-fs="1" aria-label="Больше шрифт">A+</button></div>
+      <div class="book" style="--fs:${store.get('fs',17)}px"><div class="page"><div class="cols"><h1>${s.t}</h1><p class="lesson">${s.lesson}</p>${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="src">${s.src}<br>Краткий пересказ</div>
+      <div class="fin"><p>Понравилась история?</p>${heart(s)}<button class="btn" data-share="${s.id}">Ссылка</button><a class="btn fill" href="#/story/${next.id}">Дальше: ${next.t} →</a></div></div><span class="pn"></span></div></div>
+      <div class="pager"><button data-turn="-1" aria-label="Назад">‹</button><div class="bar"><i></i></div><button data-turn="1" aria-label="Вперёд">›</button></div></div>`}
+    const only=id==='liked', list=only?S.filter(s=>liked.includes(s.id)):S;
+    return `<h1>Истории</h1><div class="chips"><a class="chip ${only?'':'on'}" href="#/story">Все</a><a class="chip ${only?'on':''}" href="#/story/liked">Понравилось</a></div>
+    <div class="stories">${list.map(s=>`<div class="scard"><a href="#/story/${s.id}"><h3>${s.t}</h3><span>${s.lesson}</span></a>${heart(s)}</div>`).join('')||'<p class="note">Нажмите на сердечко у истории, и она появится здесь</p>'}</div>`;
+  },
   d(id){return D.items[id]?card(id)+'<div class="row"><a class="btn" href="#/dua">Все дуа</a></div>':views.home()},
   zikr(){
     const list=[['سُبْحَانَ اللَّهِ','СубханАллах',33,'Субхан<br>Аллах'],['الْحَمْدُ لِلَّهِ','Альхамдулиллях',33,'Альхамду<br>лиллях'],['اللَّهُ أَكْبَرُ','Аллаху акбар',34,'Аллаху<br>акбар'],['أَسْتَغْفِرُ اللَّهَ','Астагфируллах',100,'Астагфи<br>руллах']];
@@ -186,7 +200,52 @@ const views={
   }
 };
 
-const NAV=[['home','#/','Главная','<path d="M540 420C548 500 660 540 660 640H420C420 540 532 500 540 420Z"/>'],['quran','#/quran','Коран',glyph.quran],['dua','#/dua','Дуа',glyph.dua],['zikr','#/zikr','Тасбих',glyph.zikr]];
+// book reader: the text flows into columns as wide as the page, one column is one page
+let pg=0,pages=1,turning=false;
+function place(page){
+  const c=page.querySelector('.cols');
+  c.style.transform=`translateX(${-pg*(c.clientWidth+40)}px)`;
+  page.querySelector('.pn').textContent=`${pg+1} / ${pages}`;
+}
+function layout(){
+  const page=$('.book .page');if(!page)return;
+  const c=page.querySelector('.cols');
+  c.style.transform='none';c.style.columnWidth=c.clientWidth+'px';
+  pages=Math.max(1,Math.round((c.scrollWidth+40)/(c.clientWidth+40)));
+  pg=Math.min(pg,pages-1);place(page);marks();
+}
+function marks(){
+  $('.pager .bar i').style.width=`${(pg+1)/pages*100}%`;
+  $('[data-turn="-1"]').disabled=!pg;$('[data-turn="1"]').disabled=pg>=pages-1;
+}
+// a copy of the sheet swings on the left edge, like a paper page
+function turn(d){
+  const page=$('.book .page'),to=pg+d;if(!page||turning||to<0||to>=pages)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){pg=to;place(page);marks();return}
+  turning=true;
+  const leaf=page.cloneNode(true);leaf.classList.add('leaf');
+  const flat={transform:'rotateY(0deg)',filter:'brightness(1)'},up={transform:'rotateY(-100deg)',filter:'brightness(.7)'};
+  if(d>0){page.after(leaf);place(leaf);pg=to;place(page)}
+  else{const from=pg;pg=to;page.after(leaf);place(leaf);pg=from}
+  const end=()=>{pg=to;place(page);leaf.remove();turning=false;marks()};
+  leaf.animate(d>0?[flat,up]:[up,flat],{duration:480,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=end;
+}
+let sx=null;
+addEventListener('pointerdown',e=>{sx=e.target.closest('.book')&&!e.target.closest('button,a')?e.clientX:null});
+addEventListener('pointerup',e=>{
+  if(sx===null)return;const dx=e.clientX-sx;sx=null;
+  if(Math.abs(dx)>40)return turn(dx<0?1:-1);
+  const r=$('.book')?.getBoundingClientRect();if(r)turn(e.clientX-r.left<r.width*.3?-1:1);
+});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
+addEventListener('resize',layout);
+addEventListener('click',e=>{
+  const t=e.target.closest('[data-turn]'),f=e.target.closest('[data-fs]');
+  if(t)turn(+t.dataset.turn);
+  if(f){const v=Math.min(23,Math.max(15,store.get('fs',17)+2*+f.dataset.fs));store.set('fs',v);$('.book').style.setProperty('--fs',v+'px');layout()}
+});
+
+const NAV=[['home','#/','Главная','<path d="M540 420C548 500 660 540 660 640H420C420 540 532 500 540 420Z"/>'],['quran','#/quran','Коран',glyph.quran],['dua','#/dua','Дуа',glyph.dua],['story','#/story','Истории',glyph.story],['zikr','#/zikr','Тасбих',glyph.zikr]];
 $('nav').innerHTML=NAV.map(([k,h,t,g])=>`<a href="${h}" data-tab="${k}"><svg viewBox="190 180 700 700" fill="currentColor" aria-hidden="true"><path class="r" d="${ARC}" fill="none" stroke-width="70" stroke-linecap="round"/><circle cx="641" cy="262" r="62"/>${g.replace('stroke="#fff"','stroke="#141210"')}</svg>${t}</a>`).join('');
 
 // bottom window used by the moods and the donation button
@@ -249,9 +308,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
 
 function render(scroll=true){
   const [,v='',arg,arg2]=location.hash.split('/');
-  const name=['quran','dua','mood','d','zikr'].includes(v)?v:'home';
+  const name=['quran','dua','mood','d','zikr','story'].includes(v)?v:'home';
   stop();closePanel();
   app.innerHTML=views[name](arg,arg2);
+  document.body.classList.toggle('reading',!!$('.book'));
+  if($('.book')){pg=0;turning=false;layout();document.fonts.ready.then(layout)}
   if(name==='home'&&scroll)countUp();
   app.classList.remove('in');if(scroll){void app.offsetWidth;app.classList.add('in')}
   const tab={mood:'dua',d:'dua'}[name]||name;
@@ -303,6 +364,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='close') $('#sheet').hidden=true;
   else if(b.id==='pclose') closePanel();
+  else if(d.like){
+    const l=store.get('likes',[]),on=!l.includes(d.like);
+    store.set('likes',on?[...l,d.like]:l.filter(x=>x!==d.like));
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);navigator.vibrate?.(15);
+  }
+  else if(d.share) copy(location.href.split('#')[0]+'#/story/'+d.share,'Ссылка скопирована');
   else if('donate' in d) openDonate();
   else if('remind' in d) openReminders();
   else if(d.ics) addReminder(d.ics);

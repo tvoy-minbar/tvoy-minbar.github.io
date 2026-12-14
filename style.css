@@ -59,7 +59,7 @@ h2::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--
 .ayah .btn{min-height:36px;padding:5px 12px;font-size:12px}
 .note{padding:30px 0;text-align:center;font-weight:500}
 
-nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);color:#fff;border-radius:28px 28px 0 0;padding:6px 6px env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);background:var(--ink);color:#fff;border-radius:28px 28px 0 0;padding:6px 6px env(safe-area-inset-bottom)}
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:11px;font-weight:800}
 nav svg{width:30px;height:30px}
 nav a .r{stroke:#fff}nav a .d{fill:#fff}
@@ -215,3 +215,39 @@ article .row{gap:6px}article .btn{padding:9px 11px;font-size:12px}
 .reel span{font-size:12px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;position:relative}
 .reel em{position:absolute;top:12px;left:12px;background:var(--o);color:var(--ink);font-style:normal;font-size:10px;font-weight:800;border-radius:20px;padding:3px 10px}
 .reel.more{background:var(--o);color:var(--ink);justify-content:center;text-align:center}
+
+/* Истории */
+.stories{display:flex;flex-direction:column;gap:12px}
+.scard{display:flex;align-items:center;gap:8px;background:#f4f2ef;border-radius:24px;padding:14px 10px 14px 18px;border-left:8px solid var(--o)}
+.scard a{flex:1;min-width:0;display:block}
+.scard h3{font-size:16px;line-height:1.3}
+.scard span{font-size:12px;opacity:.65}
+.like{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%}
+.like svg{width:28px;height:28px}
+.like.on svg{fill:var(--o);color:var(--o);animation:beat .45s ease}
+@keyframes beat{40%{transform:scale(1.4)}}
+/* a story reads like a book */
+body.reading{overflow:hidden}
+.reader{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:360px}
+.rtop{display:flex;align-items:center;gap:8px}
+.rtop .back{font-size:13px;font-weight:800;margin-right:auto;padding:10px 0}
+.rtop button{width:44px;height:36px;border:2px solid var(--ink);border-radius:20px;font-weight:800;font-size:13px}
+.book{flex:1;min-height:0;position:relative;perspective:1600px;touch-action:none;user-select:none;cursor:pointer}
+.page{position:absolute;inset:0;background:#f6f1e7;border-radius:6px 22px 22px 6px;padding:24px 22px 40px;box-shadow:0 14px 30px rgba(20,18,16,.18),3px 0 0 #e6dfd1,6px 0 0 #f1ece1}
+.page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;background:linear-gradient(90deg,rgba(20,18,16,.14),transparent)}
+.page.leaf{transform-origin:left center;backface-visibility:hidden;z-index:2}
+.page .cols{height:100%;column-gap:40px;column-fill:auto}
+.page h1{font-size:calc(var(--fs) + 9px);line-height:1.2;margin:0 0 14px}
+.page .lesson{font-weight:800;border-left:6px solid var(--o);padding-left:12px;margin:0 0 18px;font-size:calc(var(--fs) - 2px)}
+.page p{font-size:var(--fs);line-height:1.7;margin-bottom:12px;orphans:2;widows:2}
+.page .src{text-align:left}
+.page .fin{break-inside:avoid;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding-top:22px}
+.page .fin .like{width:76px;height:76px;border:3px solid var(--o)}
+.page .fin .like svg{width:38px;height:38px}
+.page .fin .btn{display:block}
+.pn{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;opacity:.45}
+.pager{display:flex;align-items:center;gap:14px}
+.pager button{width:48px;height:44px;border-radius:24px;background:var(--ink);color:#fff;font-size:24px;line-height:1}
+.pager button:disabled{opacity:.25}
+.pager .bar{flex:1;height:6px;border-radius:6px;background:#cbc7c1;overflow:hidden}
+.pager .bar i{display:block;height:100%;background:var(--o);transition:width .4s}
