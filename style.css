@@ -1,6 +1,7 @@
-:root{--o:#F39624;--ink:#141210}
+:root{--o:#F39624;--ink:#141210;--bg:#dfdcd8}
+html{background:var(--bg)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Montserrat,system-ui,sans-serif;background:#fff;color:var(--ink);max-width:520px;margin:0 auto;padding:0 18px calc(104px + env(safe-area-inset-bottom));line-height:1.55;overflow-x:hidden}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:520px;margin:0 auto;padding:0 18px calc(104px + env(safe-area-inset-bottom));line-height:1.55;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 button{font-family:Montserrat,system-ui,sans-serif;color:inherit;cursor:pointer;background:none;border:0}
 .o{color:var(--o)}
@@ -198,3 +199,19 @@ article .row{gap:6px}article .btn{padding:9px 11px;font-size:12px}
 .pay small{font-size:12px;font-weight:500}
 .pay .btn{min-height:36px;padding:4px 14px;border-color:var(--o);background:var(--o);color:var(--ink)}
 .hint{font-size:12px;margin-top:6px}
+
+/* soft grey page: white surfaces stand out without glare */
+#panel .box{background:#e9e7e3}
+.ayah{border-bottom-color:#cbc7c1}
+.bead{fill:#fbfaf8}
+.mood,.search,.rem input{background:#f4f2ef}
+.mood.on{background:var(--ink)}
+/* Instagram */
+.reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 14px;scroll-padding-left:18px;scrollbar-width:none}
+.reels::-webkit-scrollbar{display:none}
+.reel{flex:0 0 158px;height:232px;border-radius:26px;background:linear-gradient(160deg,#3a3129,#141210 62%);color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;scroll-snap-align:start;box-shadow:0 10px 22px rgba(20,18,16,.22);transition:transform .15s}
+.reel:active{transform:scale(.95)}
+.reel svg{position:absolute;top:44px;left:35px;width:88px;height:88px;fill:#fff}
+.reel span{font-size:12px;font-weight:800;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;position:relative}
+.reel em{position:absolute;top:12px;left:12px;background:var(--o);color:var(--ink);font-style:normal;font-size:10px;font-weight:800;border-radius:20px;padding:3px 10px}
+.reel.more{background:var(--o);color:var(--ink);justify-content:center;text-align:center}

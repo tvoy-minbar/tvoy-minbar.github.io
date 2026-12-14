@@ -44,7 +44,7 @@ const ICON={
   coin:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 10h4.5M9 14h4.5"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/>',
   sprout:'<path d="M12 21v-8M12 13C12 8 8 6 4 7c0 4 3 6 8 6zM12 11c0-5 4-7 8-6 0 4-3 6-8 6z"/>',
-  candle:'<path d="M9 11h6v10H9zM12 3c2 2 2 4 0 5-2-1-2-3 0-5z"/>',
+  candle:'<path d="M12 2v3M5 12c0-4 4-4 7-7 3 3 7 3 7 7zM6 12v9M18 12v9M3 21h18M10 21v-4a2 2 0 0 1 4 0v4"/>', // drawn as a gumbez
   compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
 };
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||''}</svg>`;
@@ -139,7 +139,7 @@ const views={
     `<button class="donate" data-donate><i>${icon('heart')}</i><span>Поддержать проект<small>Садака на развитие «Твой минбар»</small></span></button>`+
     `${last?`<div class="row" style="justify-content:center"><a class="btn fill" href="#/quran/${last}">Продолжить: ${SURAHS[last-1]}</a></div>`:''}
     <h2>Что у вас на душе?</h2>${moods()}
-    <h2>Новое в Инстаграме</h2><div class="list">${window.POSTS.map(p=>`<a href="${p[0]}" target="_blank" rel="noopener">${ringSvg('<path d="M495 450L665 545L495 640Z"/>')}<span>${esc(p[1])}</span></a>`).join('')}</div>`;
+    <h2>Новое в Инстаграме</h2><div class="reels">${window.POSTS.map((p,i)=>`<a class="reel" href="${p[0]}" target="_blank" rel="noopener">${i?'':'<em>Новое</em>'}${ringSvg('<path d="M495 450L665 545L495 640Z"/>')}<span>${esc(p[1])}</span></a>`).join('')}<a class="reel more" href="https://www.instagram.com/tvoy.minbar/" target="_blank" rel="noopener"><span>Все посты<br>@tvoy.minbar →</span></a></div>`;
   },
   quran(n,ay){
     n=+n;
@@ -176,7 +176,7 @@ const views={
       ${beads}
       <circle class="wave" cx="540" cy="540" r="230" fill="none" stroke="#F39624" stroke-width="10"/>
       <circle class="core" cx="540" cy="540" r="232" fill="#141210"/>
-      <circle cx="540" cy="540" r="282" fill="none" stroke="#f0ece6" stroke-width="44"/>
+      <circle cx="540" cy="540" r="282" fill="none" stroke="#fbfaf8" stroke-width="44"/>
       <circle class="arc" cx="540" cy="540" r="282" fill="none" stroke="#F39624" stroke-width="44" stroke-linecap="round" stroke-dasharray="${deg/360*C} ${C}" transform="rotate(-30 540 540)" opacity="${s.n?1:0}"/>
       <g class="orbit" style="transform:rotate(${deg}deg)"><circle cx="${540+282*Math.cos(-Math.PI/6)}" cy="${540+282*Math.sin(-Math.PI/6)}" r="42" fill="#141210" stroke="#fff" stroke-width="10"/></g>
       <text class="num" x="540" y="580" text-anchor="middle">${s.n}</text>
@@ -222,9 +222,9 @@ let cards=Object.keys(PAY_HINT).map(title=>({title}));
 function readCards(text){
   const out=[];
   for(const line of text.split(/\r?\n/)){
-    const head=line.match(/^\s*\[(.+)\]\s*$/),kv=line.match(/^\s*(номер|банк|получатель)\s*:\s*(.*?)\s*$/i);
+    const head=line.match(/^\s*\[(.+)\]\s*$/),kv=line.match(/^\s*(номер|банк)\s*:\s*(.*?)\s*$/i);
     if(head)out.push({title:head[1]});
-    else if(kv&&out.length)out[out.length-1][{'номер':'number','банк':'bank','получатель':'name'}[kv[1].toLowerCase()]]=kv[2];
+    else if(kv&&out.length)out[out.length-1][{'номер':'number','банк':'bank'}[kv[1].toLowerCase()]]=kv[2];
   }
   return out;
 }
@@ -234,7 +234,7 @@ async function openDonate(){
   openPanel('Поддержать проект',`<p class="ru">Пожертвование идёт на развитие проекта «Твой минбар».</p>`+cards.map((c,i)=>`<div class="pay">
     <div class="top"><h3>${esc(c.title)}</h3><i class="chip-ic" aria-hidden="true"></i></div>
     <b class="${c.number?'':'soon'}">${c.number?esc(groups(c.number)):'•••• •••• •••• ••••'}</b>
-    <div class="who"><small>${c.number?esc([c.bank,c.name].filter(Boolean).join(' · ')):'Скоро, ин шаа Аллах'}</small>${c.number?`<button class="btn" data-paycopy="${i}">Скопировать</button>`:''}</div>
+    <div class="who"><small>${c.number?esc(c.bank||''):'Скоро, ин шаа Аллах'}</small>${c.number?`<button class="btn" data-paycopy="${i}">Скопировать</button>`:''}</div>
   </div><p class="hint">${esc(PAY_HINT[c.title]||'')}</p>`).join(''));
 }
 addEventListener('click',e=>{
